@@ -1,0 +1,22 @@
+{
+  "name": "Claude Code YOLO",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "runArgs": [
+    "--cap-add=NET_ADMIN",
+    "--pids-limit=100"
+  ],
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "type=tmpfs,target=/tmp"
+  ],
+  "containerEnv": {
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+    "GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}",
+    "VERCEL_TOKEN": "${localEnv:VERCEL_TOKEN}"
+  },
+  "remoteUser": "root",
+  "postCreateCommand": "git config --global --add safe.directory /workspace"
+}
