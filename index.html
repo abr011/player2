@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4b45dc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Přehrávač audioknih</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- === LIBRARY VIEW === -->
+  <div id="view-library" class="view active">
+    <header class="library-header">
+      <h1 class="library-title">Moje knihy</h1>
+    </header>
+
+    <nav class="filter-tabs">
+      <button class="tab active" data-tab="favorites">Oblíbené <span id="fav-count"></span></button>
+      <button class="tab" data-tab="all">Všechny</button>
+      <button class="tab-toggle" id="filter-toggle">▸ Hledání a filtrování</button>
+    </nav>
+
+    <div id="filter-panel" class="filter-panel hidden">
+      <input type="search" id="search-input" placeholder="Hledat knihu, autora, interpreta…" autocomplete="off">
+      <div id="genre-filters" class="genre-filters"></div>
+    </div>
+
+    <div id="book-grid" class="book-grid"></div>
+  </div>
+
+  <!-- === DETAIL VIEW === -->
+  <div id="view-detail" class="view">
+    <header class="detail-header">
+      <button id="detail-back" class="btn-back" aria-label="Zpět">←</button>
+      <span class="detail-header-title" id="detail-header-title"></span>
+    </header>
+
+    <div class="detail-content">
+      <div class="detail-top">
+        <img id="detail-cover" class="detail-cover" alt="Obálka">
+        <div class="detail-meta">
+          <h2 id="detail-title"></h2>
+          <p id="detail-author" class="meta-author"></p>
+          <p id="detail-narrator" class="meta-narrator"></p>
+          <div id="detail-tags" class="tag-row"></div>
+          <p id="detail-duration" class="meta-duration"></p>
+          <p id="detail-series" class="meta-series"></p>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button id="detail-play" class="btn-primary">▶ Přehrát</button>
+        <button id="detail-fav" class="btn-fav" aria-label="Oblíbené">♡</button>
+      </div>
+      <p id="detail-description" class="detail-description"></p>
+      <div id="detail-chapters" class="detail-chapters"></div>
+    </div>
+  </div>
+
+  <!-- === PLAYER VIEW === -->
+  <div id="view-player" class="view">
+    <header class="player-header">
+      <button id="player-back" class="btn-back" aria-label="Zpět">←</button>
+      <span class="player-header-title">Přehrávač</span>
+    </header>
+
+    <div class="player-content">
+      <img id="player-cover-img" class="player-cover" alt="Obálka">
+      <h2 id="player-title" class="player-title"></h2>
+      <p id="player-author" class="player-author"></p>
+      <p id="player-narrator" class="player-narrator"></p>
+      <p id="player-chapter" class="player-chapter"></p>
+
+      <div class="player-time">
+        <span id="player-elapsed">0:00</span>
+        <span id="player-remaining">-0:00</span>
+      </div>
+
+      <div class="seek-circles">
+        <button class="seek-circle-touch" data-offset="-900"><span class="seek-circle">15</span></button>
+        <button class="seek-circle-touch" data-offset="-600"><span class="seek-circle">10</span></button>
+        <button class="seek-circle-touch" data-offset="-300"><span class="seek-circle">5</span></button>
+        <div class="seek-separator"><span>−</span><div class="seek-divider"></div><span>+</span></div>
+        <button class="seek-circle-touch" data-offset="300"><span class="seek-circle">5</span></button>
+        <button class="seek-circle-touch" data-offset="600"><span class="seek-circle">10</span></button>
+        <button class="seek-circle-touch" data-offset="900"><span class="seek-circle">15</span></button>
+      </div>
+
+      <div class="player-controls">
+        <button id="btn-sleep" class="control-btn" aria-label="Uspávací časovač">🌙</button>
+        <button id="btn-skip-back" class="control-btn skip-btn" aria-label="−30s">−30</button>
+        <button id="btn-play" class="control-btn play-btn" aria-label="Přehrát">▶</button>
+        <button id="btn-skip-fwd" class="control-btn skip-btn" aria-label="+30s">+30</button>
+        <button id="btn-speed" class="control-btn" aria-label="Rychlost">1×</button>
+      </div>
+
+      <div class="player-book-progress">
+        <div class="progress-bar"><div id="book-progress-fill" class="progress-fill"></div></div>
+        <div class="progress-labels">
+          <span id="book-elapsed">0:00:00</span>
+          <span id="book-total">0:00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sleep timer modal -->
+    <div id="sleep-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <h3>Uspávací časovač</h3>
+        <div class="sleep-options">
+          <button class="sleep-option" data-minutes="15">15 min</button>
+          <button class="sleep-option" data-minutes="30">30 min</button>
+          <button class="sleep-option" data-minutes="45">45 min</button>
+          <button class="sleep-option" data-minutes="60">60 min</button>
+          <button class="sleep-option" data-mode="chapter">Konec kapitoly</button>
+          <button class="sleep-option" data-mode="cancel">Zrušit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === NOW PLAYING BAR (bottom, visible when not on player view) === -->
+  <div id="now-playing-bar" class="now-playing-bar hidden">
+    <img id="np-cover" class="np-cover" alt="">
+    <div class="np-info">
+      <span id="np-title" class="np-title"></span>
+      <span id="np-chapter" class="np-chapter"></span>
+    </div>
+    <button id="np-play-btn" class="np-play-btn" aria-label="Přehrát">▶</button>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
